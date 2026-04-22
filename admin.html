@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin DIY BLORA - Cloud Control</title>
+    <style>
+        body { font-family: sans-serif; background: #f1f5f9; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .box { background: white; padding: 25px; border-radius: 15px; width: 100%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        #preview-wrap { width: 250px; height: 250px; margin: 15px auto; border: 4px solid #6366f1; position: relative; overflow: hidden; display: none; background: #000; border-radius: 15px; }
+        #canvas-edit { cursor: move; position: absolute; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button { background: #6366f1; color: white; border: none; font-weight: bold; cursor: pointer; }
+        .list-item { display: flex; align-items: center; justify-content: space-between; background: white; padding: 10px; margin-top: 8px; width: 100%; max-width: 450px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .list-item img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2 style="margin:0 0 20px; text-align:center">Cloud Admin Panel</h2>
+    
+    <label style="font-size: 12px; font-weight: bold;">Pilih Foto:</label>
+    <input type="file" id="inpFile" accept="image/*">
+    <div id="preview-wrap"><canvas id="canvas-edit"></canvas></div>
+    <div id="zoom-area" style="display:none">
+        <label style="font-size: 12px;">Zoom Foto:</label>
+        <input type="range" id="zoom" min="0.1" max="3" step="0.01" value="1">
+    </div>
+
+    <input type="text" id="name" placeholder="Nama Lengkap">
+    
+    <label style="font-size: 12px;">Pilih Jabatan:</label>
+    <select id="pos">
+        <optgroup label="Management (Pusat)">
+            <option value="Regional Manager">Regional Manager</option>
+            <option value="Area Manager">Area Manager</option>
+            <option value="Division Manager">Division Manager</option>
+            <option value="Branch Manager">Branch Manager</option>
+            <option value="Asst. Branch Manager">Asst. Branch Manager</option>
+        </optgroup>
+        <optgroup label="Store Team (Toko)">
+            <option value="Supervisor">Supervisor</option>
+            <option value="Asst. Supervisor">Asst. Supervisor</option>
+            <option value="Staff Store">Staff Store</option>
+        </optgroup>
+	<optgroup label="Support Team (Toko)">
+   	 	<option value="Support Supervisor">Support Supervisor</option>
+   		<option value="Support Asst. SPV">Support Asst. SPV</option>
+    		<option value="Support Staff">Support Staff</option>
+	</optgroup>
+    </select>
+
+    <label style="font-size: 12px;">Penempatan:</label>
+    <select id="shop">
+        <option value="XBLO">Toko XBLO</option>
+        <option value="XLUN">Toko XLUN</option>
+        <option value="PUSAT">PUSAT</option>
+    </select>
+
+    <input type="text" id="link" placeholder="Link (Opsional)">
+    <button id="saveBtn">SIMPAN DATA KE CLOUD</button>
+    <hr>
+    <a href="index.html" style="display:block; text-align:center; color:#6366f1; text-decoration:none; font-size:14px">← Kembali ke Web</a>
+</div>
+
+<div id="adminList" style="width: 100%; max-width: 450px; margin-top: 30px;"></div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        databaseURL: "https://diyblora-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let img = new Image(), cvs = document.getElementById('canvas-edit'), ctx = cvs.getContext('2d');
+    let x = 0, y = 0, sc = 1, dragging = false, sx, sy;
+
+    document.getElementById('inpFile').onchange = (e) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            img.onload = () => {
+                document.getElementById('preview-wrap').style.display = 'block';
+                document.getElementById('zoom-area').style.display = 'block';
+                cvs.width = 250; cvs.height = 250;
+                sc = 250 / Math.min(img.width, img.height);
+                document.getElementById('zoom').value = sc;
+                x = (250 - img.width * sc) / 2; y = (250 - img.height * sc) / 2;
+                draw();
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    };
+
+    function draw() {
+        sc = parseFloat(document.getElementById('zoom').value);
+        ctx.clearRect(0, 0, 250, 250);
+        ctx.drawImage(img, x, y, img.width * sc, img.height * sc);
+    }
+    document.getElementById('zoom').oninput = draw;
+    cvs.onmousedown = (e) => { dragging = true; sx = e.clientX - x; sy = e.clientY - y; };
+    window.onmouseup = () => dragging = false;
+    window.onmousemove = (e) => { if(dragging) { x = e.clientX - sx; y = e.clientY - sy; draw(); } };
+
+    document.getElementById('saveBtn').onclick = () => {
+        const name = document.getElementById('name').value;
+        if (!img.src || !name) return alert("Nama dan Foto wajib ada!");
+        
+        const newRef = push(ref(db, 'team'));
+        set(newRef, {
+            id: newRef.key,
+            name: name,
+            position: document.getElementById('pos').value,
+            shop: document.getElementById('shop').value,
+            img: cvs.toDataURL('image/jpeg', 0.6),
+            link: document.getElementById('link').value || "#"
+        }).then(() => { alert("Berhasil Terupload!"); location.reload(); });
+    };
+
+    onValue(ref(db, 'team'), (snapshot) => {
+        const data = snapshot.val();
+        let html = "<h4>Daftar Anggota:</h4>";
+        for(let id in data) {
+            html += `<div class="list-item">
+                <div style="display:flex; align-items:center"><img src="${data[id].img}"><div style="margin-left:10px"><b>${data[id].name}</b><br><small>${data[id].position}</small></div></div>
+                <button onclick="window.hapusData('${id}')" style="background:red;width:auto;padding:5px 10px;font-size:11px">Hapus</button>
+            </div>`;
+        }
+        document.getElementById('adminList').innerHTML = html;
+    });
+
+    window.hapusData = (id) => { if(confirm("Hapus data ini?")) remove(ref(db, `team/${id}`)); };
+</script>
+</body>
+</html>

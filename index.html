@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struktur Organisasi DIY BLORA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f7fa;
+            --primary: #1e293b;
+            --support-color: #ec4899;
+            --line-color: #cbd5e1;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg);
+            margin: 0; 
+            padding: 40px 20px; /* Padding atas dikurangi */
+            color: var(--primary); 
+            min-height: 100vh;
+        }
+
+        .container { 
+            width: 100%;
+            max-width: 1900px; 
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* H1 didekatkan ke management */
+        h1 { font-weight: 800; margin-top: 0; margin-bottom: 50px; font-size: 3rem; letter-spacing: -1.5px; }
+
+        /* --- MANAGEMENT SECTION --- */
+        /* Jarak bawah dikurangi agar dekat ke toko */
+        .management-section { display: flex; flex-direction: column; align-items: center; gap: 30px; margin-bottom: 60px; }
+        .m-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; position: relative; margin-bottom: 40px; }
+        
+        /* Garis vertikal management */
+        .m-row::after { content: ""; position: absolute; bottom: -35px; left: 50%; width: 2px; height: 30px; background: var(--line-color); }
+        .m-row:last-child::after { display: none; }
+
+        /* --- SHOP LAYOUT (RATA TENGAH) --- */
+        .shop-wrapper { 
+            display: flex; 
+            justify-content: center; /* Rata tengah horizontal */
+            align-items: flex-start; /* Sejajar atas */
+            gap: 120px; 
+            flex-wrap: nowrap; 
+            width: 100%;
+            padding: 0 50px;
+        }
+
+        .shop-container { 
+            background: #ffffff; 
+            border-radius: 50px; 
+            padding: 60px 30px; 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.02);
+            width: 550px; 
+            flex-basis: 550px;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .shop-header { 
+            display: inline-block; padding: 14px 50px; border-radius: 50px; 
+            font-weight: 800; margin-bottom: 60px; color: white; font-size: 1.1rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* --- COORDINATION ROWS --- */
+        .coord-row { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin-bottom: 60px;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .coord-row.has-next::after { 
+            content: ""; position: absolute; bottom: -50px; left: 50%; 
+            width: 2px; height: 40px; background: var(--line-color); 
+        }
+
+        /* --- SUPPORT POSITIONING --- */
+        .side-support-container {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            z-index: 1;
+        }
+        .xblo-side { right: calc(100% + 10px); flex-direction: row; }
+        .xlun-side { left: calc(100% + 10px); flex-direction: row-reverse; }
+        .h-line { width: 50px; height: 2px; border-top: 2px dashed var(--line-color); flex-shrink: 0; }
+
+        /* --- CARD DESIGN (FOTO 1:1 & RATA TENGAH) --- */
+        .card { 
+            width: 150px; 
+            background: white; border-radius: 22px; padding: 12px; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04); border: 1px solid #f1f5f9;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            /* Memastikan konten kartu rata tengah */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.08); }
+        .card.support { border: 3px solid var(--support-color); }
+        
+        /* FOTO 1:1 (KOTAK SEMPURNA) */
+        .img-wrapper { 
+            width: 126px; /* 150px - (padding 12px * 2) */
+            height: 126px; /* Tinggi sama dengan lebar untuk 1:1 */
+            border-radius: 16px; 
+            overflow: hidden; 
+            margin-bottom: 12px; 
+            background: #f8fafc; 
+        }
+        .card img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; /* Foto memenuhi kotak tanpa distorsi */
+        }
+        
+        .info { text-align: center; width: 100%; }
+        .info h5 { margin: 6px 0; font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .info p { margin: 0; font-size: 0.6rem; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; }
+
+        .btn-admin { 
+            position: fixed; bottom: 35px; right: 35px; width: 65px; height: 65px; 
+            background: var(--primary); color: white; border-radius: 50%; 
+            border: none; cursor: pointer; font-size: 26px; z-index: 1000; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+        }
+
+        /* Responsive Adaptation */
+        @media (max-width: 1450px) {
+            .shop-wrapper { flex-wrap: wrap; gap: 60px; justify-content: center; }
+            .shop-container { width: 100%; max-width: 550px; flex-basis: 100%; }
+            .side-support-container { position: static; transform: none; margin: 20px 0; justify-content: center; }
+            .coord-row { flex-direction: column; min-height: auto; }
+            .h-line { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>DIY BLORA STRUCTURE</h1>
+    <div id="management-area" class="management-section"></div>
+    <div class="shop-wrapper">
+        <div id="XBLO-area"></div>
+        <div id="XLUN-area"></div>
+    </div>
+</div>
+
+<button class="btn-admin" onclick="aksesAdmin()">⚙️</button>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = { databaseURL: "https://diyblora-default-rtdb.asia-southeast1.firebasedatabase.app/" };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.aksesAdmin = function() {
+        if (prompt("Password:") === "admin123") window.location.href = "admin.html";
+    };
+
+    onValue(ref(db, 'team'), (snapshot) => {
+        const data = snapshot.val() ? Object.values(snapshot.val()) : [];
+        
+        // Render Management Top
+        const highLevels = ["Regional Manager", "Area Manager", "Division Manager", "Branch Manager", "Asst. Branch Manager"];
+        document.getElementById('management-area').innerHTML = highLevels.map(lvl => {
+            const members = data.filter(m => m.position === lvl);
+            // Kartu management disesuaikan ukuran foto 1:1
+            return members.length ? `<div class="m-row">` + members.map(m => `
+                <div class="card" style="width:180px; background:#1e293b; color:white; border:none; padding:15px;">
+                    <div class="img-wrapper" style="width:150px; height:150px;"><img src="${m.img}"></div>
+                    <div class="info"><h5>${m.name}</h5><p style="color:#94a3b8;">${m.position}</p></div>
+                </div>`).join('') + `</div>` : "";
+        }).join('');
+
+        // Render Shop XBLO & XLUN
+        ["XBLO", "XLUN"].forEach(shop => {
+            const container = document.getElementById(`${shop}-area`);
+            const structure = [
+                { core: "Supervisor", support: "Support Supervisor" },
+                { core: "Asst. Supervisor", support: "Support Asst. SPV" },
+                { core: "Staff Store", support: "Support Staff" }
+            ];
+
+            const activeRows = structure.filter(p => data.some(m => m.shop === shop && (m.position === p.core || m.position === p.support)));
+            let rowHtml = "";
+
+            activeRows.forEach((pair, idx) => {
+                const cores = data.filter(m => m.shop === shop && m.position === pair.core);
+                const supports = data.filter(m => m.shop === shop && m.position === pair.support);
+                const hasNext = idx < activeRows.length - 1 ? "has-next" : "";
+
+                rowHtml += `<div class="coord-row ${hasNext}">`;
+                
+                // CORE AREA: 3 Columns
+                rowHtml += `<div class="core-side" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; width:100%; max-width:490px;">` + 
+                    (cores.length ? cores.map(m => `
+                        <div class="card">
+                            <div class="img-wrapper"><img src="${m.img}"></div>
+                            <div class="info"><h5>${m.name}</h5><p>${m.position}</p></div>
+                        </div>`).join('') : `<div style="width:150px"></div>`) + `</div>`;
+
+                // SUPPORT AREA: Floating side
+                if (supports.length > 0) {
+                    const sideClass = shop === 'XBLO' ? 'xblo-side' : 'xlun-side';
+                    rowHtml += `<div class="side-support-container ${sideClass}">`;
+                    rowHtml += `<div style="display:flex; gap:10px;">` + supports.map(m => `
+                            <div class="card support">
+                                <div class="img-wrapper"><img src="${m.img}"></div>
+                                <div class="info"><h5>${m.name}</h5><p style="color:var(--support-color)">${m.position}</p></div>
+                            </div>`).join('') + `</div>`;
+                    rowHtml += `<div class="h-line"></div>`;
+                    rowHtml += `</div>`;
+                }
+                rowHtml += `</div>`;
+            });
+
+            container.innerHTML = `
+                <div class="shop-container">
+                    <div class="shop-header" style="background:${shop === 'XBLO' ? '#4338ca' : '#a21caf'}">STORE ${shop}</div>
+                    ${rowHtml || "<p style='color:#94a3b8; margin: 40px 0;'>Data Belum Tersedia</p>"}
+                </div>`;
+        });
+    });
+</script>
+</body>
+</html>
